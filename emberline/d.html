@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emberline — Duelo</title>
+<meta name="description" content="Te retaron en Emberline: corre la misma pista y supera el puntaje.">
+<meta property="og:title" content="Emberline — ¡Te retaron a un duelo!">
+<meta property="og:description" content="Corre exactamente la misma pista, con la llama de tu rival marcando su ritmo. Gana el mejor puntaje.">
+<meta name="theme-color" content="#140f22">
+<style>
+  :root { --bg: #140f22; --card: #1f1834; --line: #3a2f55; --text: #f6ead6; --muted: #b9aac8; --ember: #ffa53a; --gold: #ffd36e; --blue: #6ad4ff; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; background: radial-gradient(120% 80% at 50% 0%, #2a1d46 0%, var(--bg) 60%, #0b0914 100%); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 36px 20px 40px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+  h1 { margin: 0; font: 900 44px/1 "Arial Black", Impact, system-ui, sans-serif; letter-spacing: .02em; text-shadow: 0 0 24px rgba(255,165,58,.45); }
+  h1 span { color: var(--ember); }
+  .tag { color: var(--muted); margin: 6px 0 0; font-size: 14px; }
+  .card { background: rgba(31,24,52,.9); border: 1px solid var(--blue); border-radius: 18px; padding: 20px 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 0 30px rgba(106,212,255,.15); }
+  .card small { color: var(--blue); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+  .score { font: 900 56px/1 "Arial Black", Impact, system-ui, sans-serif; color: var(--gold); text-shadow: 0 0 26px rgba(255,165,58,.5); }
+  .meta { color: var(--muted); font-size: 15px; }
+  .how { color: var(--muted); font-size: 14px; margin: 0; }
+  a.btn { display: block; text-decoration: none; border-radius: 14px; padding: 15px 16px; font-weight: 800; font-size: 17px; }
+  a.primary { background: linear-gradient(180deg, #ffc35a, #ff9a2e); color: #2a1406; box-shadow: 0 6px 0 #b8611a; }
+  a.second { border: 1px solid var(--line); color: var(--text); background: rgba(255,255,255,.04); }
+  .note { color: var(--muted); font-size: 13px; margin: 0; }
+  .bad { color: #ff9aa6; }
+  footer { color: #7d7194; font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <div><h1>EMBER<span>LINE</span></h1><p class="tag" id="tag"></p></div>
+  <div class="card" id="card" hidden>
+    <small id="from"></small>
+    <div class="score" id="score">0</div>
+    <div class="meta" id="meta"></div>
+  </div>
+  <p class="how" id="how"></p>
+  <a class="btn primary" id="open" href="#"></a>
+  <a class="btn second" id="get" href="https://play.google.com/store/apps/details?id=com.vyre.emberline"></a>
+  <p class="note" id="note"></p>
+  <footer>VYRE</footer>
+</main>
+<script>
+/* Reads the duel code after the # (the part of a link the server never sees), shows the challenge from the code's
+   uncompressed header, and hands the code to the game through an Android intent (emberline://duel?c=CODE).
+   If the game isn't installed, the intent falls back to the Play Store. */
+(function () {
+  var TX = {
+    es: { tag: 'Roba el Corazón de Brasa. Corre más que el Custodio.', from: '¡Te retaron a un duelo!', meta: '{s} puntos · {m} m · {r}', how: 'Corre exactamente la misma pista, con la llama de tu rival marcando su ritmo. Sin jefes ni revivir: gana el mejor puntaje.', open: 'Abrir el duelo en Emberline', get: 'Descargar Emberline gratis', note: '¿Recién lo instalaste? Vuelve a esta página y toca «Abrir el duelo».', bad: 'Este link de duelo está incompleto. Pídele a tu amigo que te lo mande otra vez.', other: 'Emberline es para Android. Abre este link en tu teléfono Android.' },
+    en: { tag: 'Steal the Ember Heart. Outrun the Warden.', from: 'You’ve been challenged!', meta: '{s} points · {m} m · {r}', how: 'Run the very same track, with your rival’s flame setting the pace. No bosses, no revives: the best score wins.', open: 'Open the duel in Emberline', get: 'Get Emberline free', note: 'Just installed it? Come back to this page and tap “Open the duel”.', bad: 'This duel link is incomplete. Ask your friend to send it again.', other: 'Emberline is for Android. Open this link on your Android phone.' },
+    pt: { tag: 'Roube o Coração de Brasa. Corra mais que o Guardião.', from: 'Você foi desafiado!', meta: '{s} pontos · {m} m · {r}', how: 'Corra exatamente a mesma pista, com a chama do seu rival marcando o ritmo. Sem chefões nem reviver: vence a maior pontuação.', open: 'Abrir o duelo no Emberline', get: 'Baixar o Emberline grátis', note: 'Acabou de instalar? Volte a esta página e toque em “Abrir o duelo”.', bad: 'Este link de duelo está incompleto. Peça ao seu amigo para mandar de novo.', other: 'O Emberline é para Android. Abra este link no seu celular Android.' },
+    fr: { tag: 'Vole le Cœur de Braise. Distance le Gardien.', from: 'On te défie !', meta: '{s} points · {m} m · {r}', how: 'Cours exactement la même piste, avec la flamme de ton rival qui donne le rythme. Sans boss ni réanimation : le meilleur score gagne.', open: 'Ouvrir le duel dans Emberline', get: 'Télécharger Emberline gratuitement', note: 'Tu viens de l’installer ? Reviens sur cette page et touche « Ouvrir le duel ».', bad: 'Ce lien de duel est incomplet. Demande à ton ami de le renvoyer.', other: 'Emberline est sur Android. Ouvre ce lien sur ton téléphone Android.' },
+    id: { tag: 'Curi Jantung Bara. Kalahkan Sang Penjaga.', from: 'Kamu ditantang!', meta: '{s} poin · {m} m · {r}', how: 'Lari di lintasan yang persis sama, dengan api lawanmu menandai iramanya. Tanpa bos, tanpa hidup lagi: skor terbaik menang.', open: 'Buka duel di Emberline', get: 'Unduh Emberline gratis', note: 'Baru memasang? Kembali ke halaman ini dan ketuk “Buka duel”.', bad: 'Tautan duel ini tidak lengkap. Minta temanmu mengirim ulang.', other: 'Emberline untuk Android. Buka tautan ini di ponsel Androidmu.' }
+  };
+  var lang = String(navigator.language || 'es').toLowerCase().split(/[-_]/)[0]; if (lang === 'in') lang = 'id'; if (!TX[lang]) lang = 'es';
+  var L = TX[lang], $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = lang;
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.vyre.emberline';
+  var NAMES = { kip: 'Kip', moss: 'Moss', vela: 'Vela', tamsin: 'Tamsin', bram: 'Bram', resonance: 'Resonance', ridge: 'Starfall', inferno: 'Inferno' };
+  function fmt(n) { try { return Number(n).toLocaleString(lang); } catch (e) { return String(n); } }
+  // the code's header: version byte, then varints seed, score, dist, samples, then runner id and variant
+  function peek(code) {
+    try {
+      var s = atob(code.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((code.length + 3) % 4)), i = 0;
+      var byte = function () { if (i >= s.length) throw 0; return s.charCodeAt(i++); };
+      var v = function () { var n = 0, k = 0, c; do { c = byte(); n += (c & 127) * Math.pow(2, k); k += 7; } while (c & 128 && k < 35); return n; };
+      var ver = byte();
+      if (ver === 2) { v(); var sc = v(), di = v(); v(); var rb = byte(); return { score: sc, dist: di, runner: ['kip', 'moss', 'vela', 'tamsin', 'bram', 'resonance', 'ridge', 'inferno'][rb >> 3] || 'kip' }; } // the one-line code
+      if ((ver & 127) !== 1) return null;
+      var seed = v(), score = v(), dist = v(); v(); var L2 = byte(), r = ''; for (var j = 0; j < L2; j++) r += String.fromCharCode(byte());
+      return { score: score, dist: dist, runner: r };
+    } catch (e) { return null; }
+  }
+  var code = (location.hash || '').replace(/^#/, '').replace(/^d=/, '');
+  var P = code ? peek(code) : null;
+  $('tag').textContent = L.tag; $('how').textContent = L.how; $('open').textContent = L.open; $('get').textContent = L.get;
+  var android = /android/i.test(navigator.userAgent);
+  if (P) {
+    $('card').hidden = false; $('from').textContent = L.from; $('score').textContent = fmt(P.score);
+    $('meta').textContent = L.meta.replace('{s}', fmt(P.score)).replace('{m}', fmt(P.dist)).replace('{r}', NAMES[P.runner] || P.runner);
+    $('open').href = 'intent://duel?c=' + code + '#Intent;scheme=emberline;package=com.vyre.emberline;S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
+    $('note').textContent = android ? L.note : L.other;
+    if (!android) $('open').hidden = true;
+  } else {
+    $('open').hidden = true; $('note').textContent = L.bad; $('note').className = 'note bad';
+  }
+})();
+</script>
+</body>
+</html>
